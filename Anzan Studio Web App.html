@@ -113,7 +113,7 @@
       font-size: 0.9rem;
     }
 
-    input[type="number"] { width: 72px; text-align: center; }
+    input[type="number"] { width: 68px; text-align: center; }
 
     .actions {
       display: grid;
@@ -140,7 +140,8 @@
 
     .tabs {
       display: flex;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 4px;
       margin: 0 12px;
     }
 
@@ -148,8 +149,8 @@
       background: var(--surface);
       color: var(--muted);
       border-radius: 8px 8px 0 0;
-      padding: 7px 14px;
-      font-size: 0.86rem;
+      padding: 7px 11px;
+      font-size: 0.82rem;
     }
 
     .tab.active {
@@ -229,9 +230,19 @@
 
     .center-msg {
       text-align: center;
-      padding: 64px 16px;
+      padding: 56px 14px;
       font-family: Consolas, monospace;
       font-weight: 700;
+      word-break: break-word;
+    }
+
+    .eq-row {
+      text-align: center;
+      padding: 10px 8px;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      font-size: 1.35rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
     }
 
     .answer-box {
@@ -240,9 +251,10 @@
       border-top: 2px solid var(--border);
       color: var(--ans);
       font-family: Consolas, monospace;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       word-break: break-word;
+      white-space: pre-wrap;
     }
 
     .footer {
@@ -297,7 +309,9 @@
 
   <div class="tabs" role="tablist">
     <button class="tab active" data-tab="grid" type="button">1. Column Grid</button>
-    <button class="tab" data-tab="persistent" type="button">2. Persistent Trainer</button>
+    <button class="tab" data-tab="multdiv" type="button">2. Mult / Div</button>
+    <button class="tab" data-tab="combined" type="button">3. Combined</button>
+    <button class="tab" data-tab="persistent" type="button">4. Persistent</button>
   </div>
 
   <section class="tab-body active" id="tab-grid">
@@ -311,6 +325,48 @@
     <div class="row">
       <button class="btn-reset" id="prevPageBtn" type="button" disabled>&lt; Prev Page</button>
       <button class="btn-reset" id="nextPageBtn" type="button" disabled>Next Page &gt;</button>
+    </div>
+  </section>
+
+  <section class="tab-body" id="tab-multdiv">
+    <div class="row">
+      <label class="field">Type
+        <select id="m2Op">
+          <option value="Multiplication">Multiplication</option>
+          <option value="Division">Division</option>
+        </select>
+      </label>
+      <label class="field" style="cursor:pointer;">
+        <input type="checkbox" id="m2Rem" /> Remainder
+      </label>
+    </div>
+    <div class="row">
+      <label class="field">Mult <input type="number" id="m2MultA" min="1" max="5" value="3" /></label>
+      <label class="field">× <input type="number" id="m2MultB" min="1" max="5" value="2" /></label>
+      <label class="field">Div <input type="number" id="m2DivA" min="2" max="7" value="7" /></label>
+      <label class="field">÷ <input type="number" id="m2DivB" min="1" max="4" value="2" /></label>
+    </div>
+  </section>
+
+  <section class="tab-body" id="tab-combined">
+    <div class="row">
+      <label class="field">Mult <input type="number" id="m3MultA" min="1" max="5" value="2" /></label>
+      <label class="field">× <input type="number" id="m3MultB" min="1" max="4" value="1" /></label>
+      <label class="field">Div <input type="number" id="m3DivA" min="2" max="7" value="3" /></label>
+      <label class="field">÷ <input type="number" id="m3DivB" min="1" max="4" value="2" /></label>
+    </div>
+    <div class="row">
+      <label class="field">Join
+        <select id="m3Join">
+          <option value="Mixed">Mixed</option>
+          <option value="Add">Add</option>
+          <option value="Less">Less</option>
+        </select>
+      </label>
+      <label class="field">Eqns <input type="number" id="m3Count" min="1" max="25" value="1" /></label>
+      <label class="field" style="cursor:pointer;">
+        <input type="checkbox" id="m3Rem" /> Remainder
+      </label>
     </div>
   </section>
 
@@ -355,9 +411,14 @@
     function getTiming() {
       const speedMs = Math.max(25, Math.min(10000, Number($("speedMs").value) || 350));
       const gapMs = Math.max(0, Math.min(5000, Number($("gapMs").value) || 0));
-      const count = activeMode === "grid"
-        ? Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 60))
-        : Math.max(1, Math.min(200, Number($("persistSteps").value) || 10));
+      let count = 1;
+      if (activeMode === "grid") {
+        count = Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 60));
+      } else if (activeMode === "persistent") {
+        count = Math.max(1, Math.min(200, Number($("persistSteps").value) || 10));
+      } else if (activeMode === "combined") {
+        count = Math.max(1, Math.min(25, Number($("m3Count").value) || 1));
+      }
       const totalMs = (speedMs + gapMs) * count;
       return { speedMs, gapMs, count, totalMs, seconds: (totalMs / 1000).toFixed(2) };
     }
@@ -383,7 +444,7 @@
       });
     });
 
-    ["speedMs", "gapMs", "totalNumbers", "persistSteps"].forEach((id) => {
+    ["speedMs", "gapMs", "totalNumbers", "persistSteps", "m3Count"].forEach((id) => {
       $(id).addEventListener("input", updateDurationEstimate);
       $(id).addEventListener("change", updateDurationEstimate);
     });
@@ -421,7 +482,27 @@
       return Math.floor(Math.random() * (9 * min)) + min;
     }
 
-    // Negative mode fix: keep val strictly within selected Place digits (no last-digit inflation)
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function makeDivision(divADigits, divBDigits, allowRem) {
+      const divisor = Math.max(2, randDigits(divBDigits));
+      if (!allowRem) {
+        const minQ = Math.max(2, Math.ceil((10 ** (divADigits - 1)) / divisor));
+        const maxQ = Math.max(minQ, Math.floor(((10 ** divADigits) - 1) / divisor));
+        const quotient = randInt(minQ, maxQ);
+        return { dividend: divisor * quotient, divisor, quotient, rem: 0 };
+      }
+      let dividend = randDigits(divADigits);
+      if (dividend < divisor) {
+        dividend = divisor * randInt(2, 9) + randInt(1, divisor - 1);
+      }
+      const quotient = Math.floor(dividend / divisor);
+      const rem = dividend % divisor;
+      return { dividend, divisor, quotient, rem };
+    }
+
     function buildGridDrill() {
       const total = Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 60));
       const place = Math.max(1, Math.min(5, Number($("placeDigits").value) || 1));
@@ -459,7 +540,92 @@
       return out;
     }
 
-    // Persistent Trainer fix: ALWAYS prefix '+' on the first item and every positive step
+    function buildMultDivDrill() {
+      const opType = $("m2Op").value;
+      const allowRem = $("m2Rem").checked;
+      const totalMode = $("totalMode").value;
+
+      if (opType === "Multiplication") {
+        const ma = Math.max(1, Math.min(5, Number($("m2MultA").value) || 3));
+        const mb = Math.max(1, Math.min(5, Number($("m2MultB").value) || 2));
+        const a = randDigits(ma);
+        const b = randDigits(mb);
+        let prod = a * b;
+        if (totalMode === "neg_mix") prod = -prod;
+        expectedAnswer = prod.toLocaleString();
+        return [{
+          text: `${a.toLocaleString()} × ${b.toLocaleString()}`,
+          color: "#fde047",
+          isEq: true
+        }];
+      }
+
+      const da = Math.max(2, Math.min(7, Number($("m2DivA").value) || 7));
+      const db = Math.max(1, Math.min(4, Number($("m2DivB").value) || 2));
+      const { dividend, divisor, quotient, rem } = makeDivision(da, db, allowRem);
+      const sign = totalMode === "neg_mix" ? "-" : "";
+      expectedAnswer = allowRem
+        ? `${sign}${quotient.toLocaleString()} (Rem: ${rem.toLocaleString()})`
+        : `${sign}${quotient.toLocaleString()}`;
+      return [{
+        text: `${dividend.toLocaleString()} ÷ ${divisor.toLocaleString()}`,
+        color: "#67e8f9",
+        isEq: true
+      }];
+    }
+
+    function buildCombinedDrill() {
+      const ma = Math.max(1, Math.min(5, Number($("m3MultA").value) || 2));
+      const mb = Math.max(1, Math.min(4, Number($("m3MultB").value) || 1));
+      const da = Math.max(2, Math.min(7, Number($("m3DivA").value) || 3));
+      const db = Math.max(1, Math.min(4, Number($("m3DivB").value) || 2));
+      const joinMode = $("m3Join").value;
+      const count = Math.max(1, Math.min(25, Number($("m3Count").value) || 1));
+      const allowRem = $("m3Rem").checked;
+      const totalMode = $("totalMode").value;
+
+      const out = [];
+      const parts = [];
+      let total = 0;
+
+      for (let i = 0; i < count; i++) {
+        const a = randDigits(ma);
+        const b = randDigits(mb);
+        const prod = a * b;
+        const { dividend, divisor, quotient, rem } = makeDivision(da, db, allowRem);
+        const divVal = quotient + (allowRem ? rem / divisor : 0);
+
+        let op = "+";
+        if (joinMode === "Less") op = "-";
+        else if (joinMode === "Mixed") op = Math.random() < 0.5 ? "+" : "-";
+
+        if (totalMode === "pos_mix" && op === "-" && divVal > prod) op = "+";
+
+        out.push({
+          tag: `#${i + 1}`,
+          text: `${a.toLocaleString()}×${b.toLocaleString()} ${op} ${dividend.toLocaleString()}÷${divisor.toLocaleString()}`,
+          color: "#f8fafc",
+          isEq: true
+        });
+
+        const val = op === "+" ? prod + divVal : prod - divVal;
+        total += val;
+        if (allowRem && rem !== 0) {
+          parts.push(`#${i + 1}: ${val.toLocaleString(undefined, { maximumFractionDigits: 3 })} (rem ${rem})`);
+        } else {
+          parts.push(`#${i + 1}: ${val.toLocaleString(undefined, { maximumFractionDigits: 2 })}`);
+        }
+      }
+
+      if (count === 1) {
+        expectedAnswer = parts[0].split(": ", 2)[1];
+      } else {
+        const sumStr = total.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        expectedAnswer = `${sumStr}\n${parts.join(" | ")}`;
+      }
+      return out;
+    }
+
     function buildPersistentDrill() {
       const base = Math.max(1, Math.min(9, Number($("persistBase").value) || 3));
       const count = Math.max(1, Math.min(200, Number($("persistSteps").value) || 10));
@@ -530,6 +696,14 @@
       }
     }
 
+    function renderEquations(upto) {
+      const rows = steps.slice(0, upto).map((s) => {
+        const label = s.tag ? `${s.tag} ` : "";
+        return `<div class="eq-row" style="color:${s.color || "#f8fafc"}">${label}${s.text}</div>`;
+      }).join("");
+      $("stage").innerHTML = rows;
+    }
+
     function clearDrill() {
       clearTimeout(timerId);
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -573,8 +747,10 @@
       }
 
       const item = steps[stepIndex];
-      playBeep(item.raw, item.isMinus);
-      speakNumber(item.raw, item.isMinus);
+      if (item.raw) {
+        playBeep(item.raw, item.isMinus);
+        speakNumber(item.raw, item.isMinus);
+      }
 
       if (activeMode === "grid") {
         const rowsPerCol = Math.max(1, Number($("rowsPerCol").value) || 15);
@@ -584,8 +760,11 @@
         const upto = Math.min(stepIndex + 1, (currentPage + 1) * perPage);
         renderGridPage(upto);
         $("counterText").textContent = `Pg ${currentPage + 1}/${pages.length} | ${stepIndex + 1}/${steps.length}`;
-      } else {
+      } else if (activeMode === "persistent") {
         renderPersistent(stepIndex + 1);
+        $("counterText").textContent = `${stepIndex + 1}/${steps.length}`;
+      } else {
+        renderEquations(stepIndex + 1);
         $("counterText").textContent = `${stepIndex + 1}/${steps.length}`;
       }
 
@@ -596,7 +775,11 @@
     $("startBtn").addEventListener("click", () => {
       clearDrill();
       const { speedMs, gapMs, totalMs, seconds } = getTiming();
-      steps = activeMode === "grid" ? buildGridDrill() : buildPersistentDrill();
+      if (activeMode === "grid") steps = buildGridDrill();
+      else if (activeMode === "multdiv") steps = buildMultDivDrill();
+      else if (activeMode === "combined") steps = buildCombinedDrill();
+      else steps = buildPersistentDrill();
+
       isPlaying = true;
       $("startBtn").disabled = true;
       $("statusText").textContent = `Est: ${seconds}s (${totalMs.toLocaleString()} ms)...`;
