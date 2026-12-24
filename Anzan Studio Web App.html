@@ -3,960 +3,625 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anzan Studio</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Inter & JetBrains Mono fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
+  <title>Abacus Practice</title>
   <style>
-    /* Custom scrollbar styling for the dark stage */
-    .stage-scroll::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e2d47;
+      --stage: #030712;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #16a34a;
+      --green-hi: #22c55e;
+      --blue: #0284c7;
+      --minus: #fda4af;
+      --ans: #4ade80;
     }
-    .stage-scroll::-webkit-scrollbar-track {
-      background: #0b1120;
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px 6px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .credit {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .audio-toggles {
+      display: flex;
+      gap: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .audio-toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .panel {
+      background: var(--surface);
+      margin: 4px 12px 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .row + .row { margin-top: 8px; }
+
+    .field {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    select, input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 6px;
+      padding: 5px 7px;
+      font-family: Consolas, monospace;
+      font-size: 0.9rem;
     }
-    .stage-scroll::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 6px;
+
+    input[type="number"] { width: 72px; text-align: center; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
     }
-    .stage-scroll::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
     }
-    /* Remove default number input spinners for cleaner mobile/desktop look */
-    input[type="number"] {
-      -moz-appearance: textfield;
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-start { background: var(--green); }
+    .btn-start:hover:not(:disabled) { background: var(--green-hi); }
+    .btn-answer { background: var(--blue); }
+    .btn-reset { background: var(--surface-2); color: #e2e8f0; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 0 12px;
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      opacity: 0.7;
+
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px 8px 0 0;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: #fff;
+    }
+
+    .tab-body {
+      display: none;
+      background: var(--surface-2);
+      margin: 0 12px 8px;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 8px;
+    }
+
+    .tab-body.active { display: block; }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 14px 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .stage-wrap {
+      flex: 1;
+      margin: 0 12px;
+      background: var(--stage);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      position: relative;
+      min-height: 280px;
+    }
+
+    .stage {
+      position: relative;
+      padding: 10px 12px 24px;
+      min-width: 100%;
+    }
+
+    .page-label {
+      color: var(--accent);
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .grid-wrap {
+      display: flex;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    .col {
+      min-width: 84px;
+      padding: 0 12px;
+      border-left: 2px solid var(--border);
+      font-family: Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .col:first-child {
+      border-left: none;
+      padding-left: 2px;
+    }
+
+    .col-hdr {
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .num-item { line-height: 1.5; white-space: nowrap; }
+    .num-item.minus { color: var(--minus); }
+
+    .center-msg {
+      text-align: center;
+      padding: 64px 16px;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .answer-box {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 2px solid var(--border);
+      color: var(--ans);
+      font-family: Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 8px 12px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
   </style>
 </head>
-<body class="bg-[#0b1120] text-[#f8fafc] font-sans min-h-screen flex flex-col selection:bg-[#38bdf8]/30 selection:text-white">
-
-  <!-- Main Responsive Container -->
-  <div class="w-full max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col flex-1 gap-3">
-
-    <!-- Top Header Bar -->
-    <header class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-[#151f32] border border-slate-700/80 flex items-center justify-center shadow-inner">
-          <span class="font-mono font-bold text-[#38bdf8] text-sm">Ab</span>
-        </div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#f8fafc]">Anzan Studio</h1>
-      </div>
-
-      <!-- Audio Toggles -->
-      <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
-        <label class="inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-[#151f32] border border-slate-800 hover:border-slate-700 transition">
-          <input id="beepToggle" type="checkbox" class="sr-only peer" />
-          <div class="w-8 h-4 bg-slate-700 rounded-full relative peer-checked:bg-[#fbbf24] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
-          <span class="text-xs sm:text-sm font-semibold text-[#fbbf24]">Digit Beep</span>
-        </label>
-
-        <label class="inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-[#151f32] border border-slate-800 hover:border-slate-700 transition">
-          <input id="audioToggle" type="checkbox" checked class="sr-only peer" />
-          <div class="w-8 h-4 bg-slate-700 rounded-full relative peer-checked:bg-[#38bdf8] transition-colors after:content-[''] after:top-0.5 after:left-0.5 after:absolute after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
-          <span class="text-xs sm:text-sm font-semibold text-[#38bdf8]">Audio Dictation</span>
-        </label>
-      </div>
-    </header>
-
-    <!-- Global Controls Surface Card -->
-    <section class="bg-[#151f32] border border-slate-800/90 rounded-xl p-3 sm:p-4 shadow-lg flex flex-col gap-3">
-      <!-- Global Config Row -->
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <div class="flex items-center gap-2">
-          <label for="totalMode" class="text-xs font-bold text-slate-300 uppercase tracking-wide">Totals:</label>
-          <select id="totalMode" class="bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
-            <option value="Only Add">Only Add</option>
-            <option value="Add & Less (Positive)">Add &amp; Less (Positive)</option>
-            <option value="Add & Less (Negative)">Add &amp; Less (Negative)</option>
-          </select>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <label for="speedMs" class="text-xs font-bold text-slate-300 uppercase tracking-wide">ms:</label>
-          <input id="speedMs" type="number" min="25" max="10000" value="220" class="w-20 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-        </div>
-
-        <div class="flex items-center gap-2">
-          <label for="voiceRate" class="text-xs font-bold text-slate-300 uppercase tracking-wide">Voice:</label>
-          <input id="voiceRate" type="number" min="150" max="500" step="20" value="320" class="w-20 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-        </div>
-      </div>
-
-      <!-- Action Buttons Row -->
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
-        <button id="startBtn" type="button" class="bg-[#16a34a] hover:bg-[#22c55e] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm py-2.5 px-3 rounded-lg shadow transition">
-          Start
-        </button>
-        <button id="revealBtn" type="button" disabled class="bg-[#0284c7] hover:bg-[#0ea5e9] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm py-2.5 px-3 rounded-lg shadow transition">
-          Show Answer
-        </button>
-        <button id="resetBtn" type="button" class="bg-[#334155] hover:bg-[#475569] active:scale-[0.98] text-slate-100 font-bold text-sm py-2.5 px-3 rounded-lg shadow transition">
-          Reset
-        </button>
-      </div>
-    </section>
-
-    <!-- Mode Tabs Container -->
-    <section class="flex flex-col">
-      <!-- Tab Buttons -->
-      <div role="tablist" class="flex items-center gap-1 overflow-x-auto">
-        <button role="tab" data-tab="0" aria-selected="true" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#253554] text-white border-t border-x border-slate-700/80">
-          1. Anzan
-        </button>
-        <button role="tab" data-tab="1" aria-selected="false" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#151f32] text-slate-400 hover:text-slate-200 border-t border-x border-transparent">
-          2. Mult / Div
-        </button>
-        <button role="tab" data-tab="2" aria-selected="false" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#151f32] text-slate-400 hover:text-slate-200 border-t border-x border-transparent">
-          3. Combined
-        </button>
-      </div>
-
-      <!-- Tab Panels Card -->
-      <div class="bg-[#151f32] border border-slate-800/90 rounded-b-xl rounded-tr-xl p-3 sm:p-4 shadow-lg">
-        <!-- Tab 1: Anzan -->
-        <div id="tabPanel0" class="tab-panel flex flex-col gap-3">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-            <div class="flex items-center gap-2">
-              <label for="anzanStyle" class="text-xs font-bold text-slate-300">Display:</label>
-              <select id="anzanStyle" class="bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
-                <option value="Column Grid (Paged)">Column Grid (Paged)</option>
-                <option value="Flash (True Flash)">Flash (True Flash)</option>
-              </select>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <label for="totalCount" class="text-xs font-bold text-slate-300">Numbers:</label>
-              <input id="totalCount" type="number" min="1" max="12000" value="60" class="w-20 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-            </div>
-
-            <div class="flex items-center gap-2">
-              <label for="placeDigits" class="text-xs font-bold text-slate-300">Place:</label>
-              <input id="placeDigits" type="number" min="1" max="5" value="1" class="w-16 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-              <div class="flex items-center gap-2">
-                <label for="rowsPerCol" class="text-xs font-bold text-slate-300">Rows/Col:</label>
-                <input id="rowsPerCol" type="number" min="1" max="800" value="15" class="w-20 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-              </div>
-
-              <div class="flex items-center gap-2">
-                <label for="colsPerPage" class="text-xs font-bold text-slate-300">Cols/Pg:</label>
-                <input id="colsPerPage" type="number" min="1" max="20" value="4" class="w-16 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-              </div>
-
-              <div class="flex items-center gap-2">
-                <label for="fontSize" class="text-xs font-bold text-slate-300">Text Size:</label>
-                <input id="fontSize" type="number" min="6" max="28" value="11" class="w-16 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-              </div>
-            </div>
-
-            <!-- Pagination Controls -->
-            <div class="flex items-center gap-2">
-              <button id="prevPageBtn" type="button" disabled class="bg-[#334155] hover:bg-[#475569] disabled:opacity-40 disabled:pointer-events-none text-slate-100 font-bold text-xs px-3 py-2 rounded-lg transition">
-                &lt; Prev Page
-              </button>
-              <button id="nextPageBtn" type="button" disabled class="bg-[#334155] hover:bg-[#475569] disabled:opacity-40 disabled:pointer-events-none text-slate-100 font-bold text-xs px-3 py-2 rounded-lg transition">
-                Next Page &gt;
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 2: Mult / Div -->
-        <div id="tabPanel1" class="tab-panel hidden flex-col gap-3">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-            <div class="flex items-center gap-2">
-              <label for="m2Op" class="text-xs font-bold text-slate-300">Type:</label>
-              <select id="m2Op" class="bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
-                <option value="Multiplication">Multiplication</option>
-                <option value="Division">Division</option>
-              </select>
-            </div>
-
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input id="m2Rem" type="checkbox" class="w-4 h-4 rounded bg-[#0b1120] border-slate-600 text-[#38bdf8] focus:ring-[#38bdf8]" />
-              <span class="text-xs font-bold text-slate-200">Remainder</span>
-            </label>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-            <div class="flex items-center gap-1.5">
-              <label for="m2MultA" class="text-xs font-bold text-slate-300">Mult:</label>
-              <input id="m2MultA" type="number" min="1" max="5" value="3" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-              <span class="text-slate-400 font-bold text-sm">&times;</span>
-              <input id="m2MultB" type="number" min="1" max="5" value="2" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <label for="m2DivA" class="text-xs font-bold text-slate-300">Div:</label>
-              <input id="m2DivA" type="number" min="2" max="7" value="7" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-              <span class="text-slate-400 font-bold text-sm">&divide;</span>
-              <input id="m2DivB" type="number" min="1" max="4" value="2" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 3: Combined -->
-        <div id="tabPanel2" class="tab-panel hidden flex-col gap-3">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-            <div class="flex items-center gap-1.5">
-              <label for="m3MultA" class="text-xs font-bold text-slate-300">Mult:</label>
-              <input id="m3MultA" type="number" min="1" max="5" value="2" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-              <span class="text-slate-400 font-bold text-sm">&times;</span>
-              <input id="m3MultB" type="number" min="1" max="4" value="1" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <label for="m3DivA" class="text-xs font-bold text-slate-300">Div:</label>
-              <input id="m3DivA" type="number" min="2" max="7" value="3" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-              <span class="text-slate-400 font-bold text-sm">&divide;</span>
-              <input id="m3DivB" type="number" min="1" max="4" value="2" class="w-14 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-1.5 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-            <div class="flex items-center gap-2">
-              <label for="m3Join" class="text-xs font-bold text-slate-300">Join:</label>
-              <select id="m3Join" class="bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
-                <option value="Add">Add</option>
-                <option value="Less">Less</option>
-                <option value="Mixed" selected>Mixed</option>
-              </select>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <label for="m3Count" class="text-xs font-bold text-slate-300">Eqns:</label>
-              <input id="m3Count" type="number" min="1" max="25" value="1" class="w-16 bg-[#0b1120] text-[#f8fafc] border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#38bdf8]" />
-            </div>
-
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input id="m3Rem" type="checkbox" class="w-4 h-4 rounded bg-[#0b1120] border-slate-600 text-[#38bdf8] focus:ring-[#38bdf8]" />
-              <span class="text-xs font-bold text-slate-200">Rem</span>
-            </label>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Status Bar -->
-    <div class="flex items-center justify-between px-1 text-xs sm:text-sm text-slate-400 font-medium">
-      <span id="statusText">Ready.</span>
-      <span id="counterText" class="font-mono text-slate-300"></span>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <h1 class="brand">Abacus Practice</h1>
+      <span class="credit">Made by Apoorv Vishwakarma</span>
     </div>
-
-    <!-- Error / Validation Banner (Replaces alert()) -->
-    <div id="errorBanner" class="hidden bg-rose-950/90 border border-rose-500/70 text-rose-200 text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3">
-      <span id="errorText"></span>
-      <button id="dismissErrorBtn" type="button" class="text-rose-300 hover:text-white font-bold px-2 py-0.5 rounded bg-rose-900/50">&times;</button>
+    <div class="audio-toggles">
+      <label style="color: var(--gold);">
+        <input type="checkbox" id="beepToggle" /> Digit Beep
+      </label>
+      <label style="color: var(--accent);">
+        <input type="checkbox" id="audioToggle" checked /> Audio Dictation
+      </label>
     </div>
+  </header>
 
-    <!-- Display Stage -->
-    <main class="flex-1 min-h-[300px] sm:min-h-[360px] bg-[#030712] border border-slate-800 rounded-xl p-3 sm:p-4 overflow-auto stage-scroll shadow-inner flex flex-col">
-      <!-- Dynamic stage content renders here -->
-      <div id="stageContent" class="flex-1 flex flex-col w-full">
-        <div class="flex-1 flex items-center justify-center text-slate-600 text-sm font-mono select-none">
-          Configure settings and tap Start (or press Space)
-        </div>
-      </div>
+  <section class="panel">
+    <div class="row">
+      <label class="field">Totals
+        <select id="totalMode">
+          <option value="only_add">Only Add</option>
+          <option value="pos_mix">Add &amp; Less (Positive)</option>
+          <option value="neg_mix">Add &amp; Less (Negative)</option>
+        </select>
+      </label>
+      <label class="field">Speed (ms)
+        <input type="number" id="speedMs" min="25" max="10000" value="350" />
+      </label>
+      <label class="field">Gap (ms)
+        <input type="number" id="gapMs" min="0" max="5000" value="0" />
+      </label>
+      <label class="field">Voice Rate
+        <input type="number" id="voiceRate" min="0.5" max="2.5" step="0.1" value="1.3" />
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn-start" id="startBtn" type="button">Start</button>
+      <button class="btn-answer" id="answerBtn" type="button" disabled>Show Answer</button>
+      <button class="btn-reset" id="resetBtn" type="button">Reset</button>
+    </div>
+  </section>
 
-      <!-- Answer Box -->
-      <div id="answerBox" class="hidden mt-4 pt-3 border-t-2 border-[#334155] w-full">
-        <p id="answerText" class="font-mono font-bold text-[#4ade80] text-lg sm:text-2xl whitespace-pre-wrap break-words"></p>
-      </div>
-    </main>
-
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="grid" type="button">1. Column Grid</button>
+    <button class="tab" data-tab="persistent" type="button">2. Persistent Trainer</button>
   </div>
 
+  <section class="tab-body active" id="tab-grid">
+    <div class="row">
+      <label class="field">Numbers <input type="number" id="totalNumbers" min="1" max="12000" value="60" /></label>
+      <label class="field">Place <input type="number" id="placeDigits" min="1" max="5" value="1" /></label>
+      <label class="field">Rows/Col <input type="number" id="rowsPerCol" min="1" max="800" value="15" /></label>
+      <label class="field">Cols/Pg <input type="number" id="colsPerPage" min="1" max="20" value="4" /></label>
+      <label class="field">Text Size <input type="number" id="fontSize" min="10" max="36" value="16" /></label>
+    </div>
+    <div class="row">
+      <button class="btn-reset" id="prevPageBtn" type="button" disabled>&lt; Prev Page</button>
+      <button class="btn-reset" id="nextPageBtn" type="button" disabled>Next Page &gt;</button>
+    </div>
+  </section>
+
+  <section class="tab-body" id="tab-persistent">
+    <div class="row">
+      <label class="field">Base Digit <input type="number" id="persistBase" min="1" max="9" value="3" /></label>
+      <label class="field">Steps <input type="number" id="persistSteps" min="1" max="200" value="10" /></label>
+      <label class="field">Style
+        <select id="persistStyle">
+          <option value="sequence">Step-by-Step (+3, +5, +3...)</option>
+          <option value="stack">Stack Column</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <div class="status-bar">
+    <span id="statusText">Ready.</span>
+    <span id="counterText"></span>
+  </div>
+
+  <main class="stage-wrap">
+    <div class="stage" id="stage"></div>
+  </main>
+
+  <footer class="footer">Abacus Practice &mdash; Made by Apoorv Vishwakarma</footer>
+
   <script>
-    (function () {
-      'use strict';
+    const DIGIT_WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine"];
+    let audioCtx = null;
+    let timerId = null;
+    let isPlaying = false;
+    let steps = [];
+    let stepIndex = 0;
+    let expectedAnswer = "";
+    let pages = [];
+    let currentPage = 0;
+    let activeMode = "grid";
 
-      // --- Constants ---
-      const MAX_TOTAL_ITEMS = 12000;
-      const MAX_ROWS_PER_COL = 800;
-      const FLASH_GAP_MS = 100;
-      const COUNTDOWN_MS = 450;
+    const $ = (id) => document.getElementById(id);
 
-      const DIGIT_WORDS = {
-        '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
-        '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
-      };
+    function getTiming() {
+      const speedMs = Math.max(25, Math.min(10000, Number($("speedMs").value) || 350));
+      const gapMs = Math.max(0, Math.min(5000, Number($("gapMs").value) || 0));
+      const count = activeMode === "grid"
+        ? Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 60))
+        : Math.max(1, Math.min(200, Number($("persistSteps").value) || 10));
+      const totalMs = (speedMs + gapMs) * count;
+      return { speedMs, gapMs, count, totalMs, seconds: (totalMs / 1000).toFixed(2) };
+    }
 
-      // --- State ---
-      let activeTab = 0;
-      let isPlaying = false;
-      let timerId = null;
-      let steps = [];
-      let stepIndex = 0;
-      let expectedDisplay = '';
-      let pages = [];
-      let currentPageIdx = 0;
-      let perCol = 15;
-      let colsPerPage = 4;
-      let fontSizePx = 15;
+    function updateDurationEstimate() {
+      if (isPlaying) return;
+      const { speedMs, gapMs, count, totalMs, seconds } = getTiming();
+      if (gapMs > 0) {
+        $("statusText").textContent = `Ready. Est: ${seconds}s (${totalMs.toLocaleString()} ms = ${count}×(${speedMs}+${gapMs}))`;
+      } else {
+        $("statusText").textContent = `Ready. Est: ${seconds}s (${totalMs.toLocaleString()} ms = ${count}×${speedMs})`;
+      }
+    }
 
-      // --- Audio Context for Digit Beep (Web Audio API) ---
-      let audioCtx = null;
-      let beepTimeoutIds = [];
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".tab-body").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeMode = btn.dataset.tab;
+        $("tab-" + activeMode).classList.add("active");
+        updateDurationEstimate();
+      });
+    });
 
-      function ensureAudioCtx() {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
+    ["speedMs", "gapMs", "totalNumbers", "persistSteps"].forEach((id) => {
+      $(id).addEventListener("input", updateDurationEstimate);
+      $(id).addEventListener("change", updateDurationEstimate);
+    });
+
+    function playBeep(digitsStr, isMinus) {
+      if (!$("beepToggle").checked) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const count = (digitsStr.match(/\d/g) || []).length;
+      const freq = isMinus ? 580 : 920;
+      for (let i = 0; i < count; i++) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const t = audioCtx.currentTime + i * 0.055;
+        osc.start(t);
+        osc.stop(t + 0.035);
+      }
+    }
+
+    function speakNumber(rawDigits, isMinus) {
+      if (!$("audioToggle").checked || !("speechSynthesis" in window)) return;
+      const words = rawDigits.split("").map((d) => DIGIT_WORDS[Number(d)] || d).join(" ");
+      const utter = new SpeechSynthesisUtterance((isMinus ? "less " : "") + words);
+      utter.rate = Math.max(0.5, Math.min(2.5, Number($("voiceRate").value) || 1.3));
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function randDigits(n) {
+      if (n <= 1) return Math.floor(Math.random() * 9) + 1;
+      const min = 10 ** (n - 1);
+      return Math.floor(Math.random() * (9 * min)) + min;
+    }
+
+    // Negative mode fix: keep val strictly within selected Place digits (no last-digit inflation)
+    function buildGridDrill() {
+      const total = Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 60));
+      const place = Math.max(1, Math.min(5, Number($("placeDigits").value) || 1));
+      const rowsPerCol = Math.max(1, Math.min(800, Number($("rowsPerCol").value) || 15));
+      const colsPerPage = Math.max(1, Math.min(20, Number($("colsPerPage").value) || 4));
+      const mode = $("totalMode").value;
+
+      let running = 0;
+      const out = [];
+      for (let i = 0; i < total; i++) {
+        const val = randDigits(place);
+        let op = "+";
+        if (i > 0 && mode !== "only_add") {
+          if (mode === "neg_mix" && i === total - 1 && running >= 0) {
+            op = "-";
+          } else if (mode === "pos_mix") {
+            op = running >= val && Math.random() < 0.45 ? "-" : "+";
+          } else {
+            op = Math.random() < 0.45 ? "-" : "+";
           }
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-      }
-
-      function clearBeeps() {
-        while (beepTimeoutIds.length > 0) {
-          clearTimeout(beepTimeoutIds.pop());
-        }
-      }
-
-      function playSingleBeep(isMinus) {
-        if (!audioCtx) return;
-        const freq = isMinus ? 580 : 920;
-        const durationSec = isMinus ? 0.035 : 0.030;
-        try {
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-
-          // Smooth short envelope to avoid clicks
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.25, now + 0.004);
-          gain.gain.linearRampToValueAtTime(0.001, now + durationSec);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + durationSec + 0.005);
-        } catch (err) {
-          // Ignore audio errors on restricted devices
-        }
-      }
-
-      function beepForDigits(digitsStr, isMinus) {
-        const count = (digitsStr.match(/\d/g) || []).length;
-        if (count <= 0) return;
-        ensureAudioCtx();
-        clearBeeps();
-
-        const digitDurMs = isMinus ? 35 : 30;
-        const gapMs = 25;
-        for (let i = 0; i < count; i++) {
-          const id = setTimeout(() => playSingleBeep(isMinus), i * (digitDurMs + gapMs));
-          beepTimeoutIds.push(id);
-        }
-      }
-
-      // --- Web Speech API for Audio Dictation ---
-      function clearSpeech() {
-        try {
-          if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          }
-        } catch (err) {}
-      }
-
-      function speakDigits(digitsStr, isMinus, voiceRateRaw) {
-        if (!('speechSynthesis' in window)) return;
-        const spoken = digitsStr
-          .split('')
-          .filter((ch) => DIGIT_WORDS[ch])
-          .map((ch) => DIGIT_WORDS[ch])
-          .join(' ');
-        if (!spoken) return;
-
-        const phrase = isMinus ? 'less ' + spoken : spoken;
-        // Map Python pyttsx3 rate (150-500, default 320) to Web Speech API rate (~0.8 - 2.6)
-        const mappedRate = Math.max(0.5, Math.min(3.0, voiceRateRaw / 180));
-
-        try {
-          window.speechSynthesis.cancel();
-          const utt = new SpeechSynthesisUtterance(phrase);
-          utt.lang = 'en-US';
-          utt.rate = mappedRate;
-          window.speechSynthesis.speak(utt);
-        } catch (err) {}
-      }
-
-      // --- DOM References ---
-      const els = {
-        beepToggle: document.getElementById('beepToggle'),
-        audioToggle: document.getElementById('audioToggle'),
-        totalMode: document.getElementById('totalMode'),
-        speedMs: document.getElementById('speedMs'),
-        voiceRate: document.getElementById('voiceRate'),
-        startBtn: document.getElementById('startBtn'),
-        revealBtn: document.getElementById('revealBtn'),
-        resetBtn: document.getElementById('resetBtn'),
-        anzanStyle: document.getElementById('anzanStyle'),
-        totalCount: document.getElementById('totalCount'),
-        placeDigits: document.getElementById('placeDigits'),
-        rowsPerCol: document.getElementById('rowsPerCol'),
-        colsPerPage: document.getElementById('colsPerPage'),
-        fontSize: document.getElementById('fontSize'),
-        prevPageBtn: document.getElementById('prevPageBtn'),
-        nextPageBtn: document.getElementById('nextPageBtn'),
-        m2Op: document.getElementById('m2Op'),
-        m2Rem: document.getElementById('m2Rem'),
-        m2MultA: document.getElementById('m2MultA'),
-        m2MultB: document.getElementById('m2MultB'),
-        m2DivA: document.getElementById('m2DivA'),
-        m2DivB: document.getElementById('m2DivB'),
-        m3MultA: document.getElementById('m3MultA'),
-        m3MultB: document.getElementById('m3MultB'),
-        m3DivA: document.getElementById('m3DivA'),
-        m3DivB: document.getElementById('m3DivB'),
-        m3Join: document.getElementById('m3Join'),
-        m3Count: document.getElementById('m3Count'),
-        m3Rem: document.getElementById('m3Rem'),
-        statusText: document.getElementById('statusText'),
-        counterText: document.getElementById('counterText'),
-        stageContent: document.getElementById('stageContent'),
-        answerBox: document.getElementById('answerBox'),
-        answerText: document.getElementById('answerText'),
-        errorBanner: document.getElementById('errorBanner'),
-        errorText: document.getElementById('errorText'),
-        dismissErrorBtn: document.getElementById('dismissErrorBtn'),
-      };
-
-      // --- UI Helpers ---
-      function showError(msg) {
-        els.errorText.textContent = msg;
-        els.errorBanner.classList.remove('hidden');
-      }
-
-      function hideError() {
-        els.errorBanner.classList.add('hidden');
-      }
-
-      function readInt(inputEl, name, low, high) {
-        const raw = String(inputEl.value).trim();
-        if (!/^-?\d+$/.test(raw)) {
-          showError(`${name} must be a whole number.`);
-          return null;
-        }
-        const val = parseInt(raw, 10);
-        if (val < low || val > high) {
-          showError(`${name} must be between ${low} and ${high}.`);
-          return null;
-        }
-        return val;
-      }
-
-      function randInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-      }
-
-      function randDigits(n) {
-        if (n <= 1) return randInt(1, 9);
-        const low = Math.pow(10, n - 1);
-        const high = Math.pow(10, n) - 1;
-        return randInt(low, high);
-      }
-
-      function formatNum(num) {
-        return num.toLocaleString('en-US');
-      }
-
-      // --- Tab Switching ---
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = parseInt(btn.dataset.tab, 10);
-          activeTab = idx;
-          document.querySelectorAll('.tab-btn').forEach((b, i) => {
-            const selected = i === idx;
-            b.setAttribute('aria-selected', String(selected));
-            if (selected) {
-              b.className = 'tab-btn px-3.5 py-2 rounded-t-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#253554] text-white border-t border-x border-slate-700/80';
-            } else {
-              b.className = 'tab-btn px-3.5 py-2 rounded-t-lg text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#151f32] text-slate-400 hover:text-slate-200 border-t border-x border-transparent';
-            }
-          });
-          document.querySelectorAll('.tab-panel').forEach((panel, i) => {
-            if (i === idx) {
-              panel.classList.remove('hidden');
-              panel.classList.add('flex');
-            } else {
-              panel.classList.add('hidden');
-              panel.classList.remove('flex');
-            }
-          });
+        running = op === "-" ? running - val : running + val;
+        out.push({
+          text: `${op}${val.toLocaleString()}`,
+          raw: String(val),
+          isMinus: op === "-"
         });
+      }
+
+      const cols = [];
+      for (let i = 0; i < out.length; i += rowsPerCol) cols.push(out.slice(i, i + rowsPerCol));
+      pages = [];
+      for (let i = 0; i < cols.length; i += colsPerPage) pages.push(cols.slice(i, i + colsPerPage));
+      expectedAnswer = running.toLocaleString();
+      return out;
+    }
+
+    // Persistent Trainer fix: ALWAYS prefix '+' on the first item and every positive step
+    function buildPersistentDrill() {
+      const base = Math.max(1, Math.min(9, Number($("persistBase").value) || 3));
+      const count = Math.max(1, Math.min(200, Number($("persistSteps").value) || 10));
+      const mode = $("totalMode").value;
+
+      let running = 0;
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const val = i === 0 ? base : randDigits(1);
+        let op = "+";
+        if (i > 0 && mode !== "only_add") {
+          if (mode === "neg_mix" && i === count - 1 && running >= 0) {
+            op = "-";
+          } else if (mode === "pos_mix") {
+            op = running >= val && Math.random() < 0.45 ? "-" : "+";
+          } else {
+            op = Math.random() < 0.45 ? "-" : "+";
+          }
+        }
+        running = op === "-" ? running - val : running + val;
+        out.push({
+          text: `${op}${val}`,
+          raw: String(val),
+          isMinus: op === "-"
+        });
+      }
+      expectedAnswer = running.toLocaleString();
+      return out;
+    }
+
+    function renderGridPage(limitGlobal) {
+      const size = Math.max(10, Math.min(36, Number($("fontSize").value) || 16));
+      const rowsPerCol = Math.max(1, Number($("rowsPerCol").value) || 15);
+      const colsPerPage = Math.max(1, Number($("colsPerPage").value) || 4);
+      const perPage = rowsPerCol * colsPerPage;
+      const startGlobal = currentPage * perPage;
+
+      const pageCols = pages[currentPage] || [];
+      let html = `<div class="page-label" style="font-size:${size}px">Page ${currentPage + 1} / ${Math.max(1, pages.length)}</div><div class="grid-wrap">`;
+
+      pageCols.forEach((col, cIdx) => {
+        const colNum = currentPage * colsPerPage + cIdx + 1;
+        html += `<div class="col" style="font-size:${size}px"><div class="col-hdr">C${colNum}</div>`;
+        col.forEach((item, rIdx) => {
+          const gIdx = startGlobal + cIdx * rowsPerCol + rIdx;
+          if (limitGlobal !== null && gIdx >= limitGlobal) return;
+          html += `<div class="num-item ${item.isMinus ? "minus" : ""}">${item.text}</div>`;
+        });
+        html += `</div>`;
       });
 
-      // --- Problem Generators ---
-      function makeDivision(divADigits, divBDigits, allowRem) {
-        const divisor = Math.max(2, randDigits(divBDigits));
-        if (!allowRem) {
-          const minQ = Math.max(2, Math.ceil(Math.pow(10, divADigits - 1) / divisor));
-          const maxQ = Math.max(minQ, Math.floor((Math.pow(10, divADigits) - 1) / divisor));
-          const quotient = randInt(minQ, maxQ);
-          return { dividend: divisor * quotient, divisor, quotient, rem: 0 };
-        }
-        let dividend = randDigits(divADigits);
-        if (dividend < divisor) {
-          dividend = divisor * randInt(2, 9) + randInt(1, divisor - 1);
-        }
-        const quotient = Math.floor(dividend / divisor);
-        const rem = dividend % divisor;
-        return { dividend, divisor, quotient, rem };
+      html += `</div>`;
+      $("stage").innerHTML = html;
+      $("prevPageBtn").disabled = currentPage <= 0;
+      $("nextPageBtn").disabled = currentPage + 1 >= pages.length;
+    }
+
+    function renderPersistent(upto) {
+      const style = $("persistStyle").value;
+      if (style === "stack") {
+        const items = steps.slice(0, upto).map((s) =>
+          `<div class="num-item ${s.isMinus ? "minus" : ""}" style="font-size:2rem">${s.text}</div>`
+        ).join("");
+        $("stage").innerHTML = `<div class="center-msg">${items}</div>`;
+      } else {
+        const cur = steps[Math.max(0, upto - 1)];
+        $("stage").innerHTML = `<div class="center-msg ${cur.isMinus ? "minus" : ""}" style="font-size:4rem">${cur.text}</div>`;
       }
+    }
 
-      function buildAnzanCount(totalCount, perColVal, placeDigitsVal, totalMode, isTrueFlash) {
-        const out = [];
-        let running = 0;
-        const allowLess = totalMode !== 'Only Add';
-        const biasNegative = totalMode === 'Add & Less (Negative)';
+    function clearDrill() {
+      clearTimeout(timerId);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      isPlaying = false;
+      steps = [];
+      stepIndex = 0;
+      expectedAnswer = "";
+      pages = [];
+      currentPage = 0;
+      $("stage").innerHTML = "";
+      $("startBtn").disabled = false;
+      $("answerBtn").disabled = true;
+      $("prevPageBtn").disabled = true;
+      $("nextPageBtn").disabled = true;
+      $("counterText").textContent = "";
+      updateDurationEstimate();
+    }
 
-        for (let idx = 0; idx < totalCount; idx++) {
-          let val = randDigits(placeDigitsVal);
-          let op = '+';
-
-          if (idx === 0 || !allowLess) {
-            op = '+';
-            running += val;
-          } else if (biasNegative && idx === totalCount - 1 && running >= 0) {
-            val = Math.max(val, running + randDigits(Math.min(placeDigitsVal, 3)));
-            op = '-';
-            running -= val;
-          } else {
-            const canPos = running >= val;
-            if (totalMode === 'Add & Less (Positive)') {
-              op = canPos && Math.random() < 0.45 ? '-' : '+';
-            } else {
-              op = Math.random() < 0.45 ? '-' : '+';
-            }
-            running = op === '-' ? running - val : running + val;
-          }
-
-          const isMinus = op === '-';
-          const prefix = idx === 0 && op === '+' ? '' : `${op} `;
-          const color = op === '+' ? '#f8fafc' : '#fda4af';
-
-          out.push({
-            tag: `C${Math.floor(idx / perColVal) + 1}`,
-            text: `${prefix}${formatNum(val)}`,
-            rawDigits: String(val),
-            isMinus,
-            color,
-            layout: isTrueFlash ? 'flash' : 'col_grid',
-          });
-        }
-
-        return { steps: out, answer: formatNum(running) };
+    function countdown(list, speed, gap) {
+      if (!isPlaying) return;
+      if (!list.length) {
+        $("statusText").textContent = gap > 0
+          ? `Running (${speed} ms + ${gap} ms gap)...`
+          : `Running (${speed} ms)...`;
+        tick(speed, gap);
+        return;
       }
+      $("statusText").textContent = `Get ready... ${list[0]}`;
+      $("stage").innerHTML = `<div class="center-msg" style="font-size:4rem;color:var(--accent)">${list[0]}</div>`;
+      timerId = setTimeout(() => countdown(list.slice(1), speed, gap), 450);
+    }
 
-      function buildMultDiv(opType, multA, multB, divA, divB, allowRem, totalMode) {
-        if (opType === 'Multiplication') {
-          const a = randDigits(multA);
-          const b = randDigits(multB);
-          let prod = a * b;
-          if (totalMode === 'Add & Less (Negative)') prod = -prod;
-          return {
-            steps: [{ tag: 'EQ', text: `${formatNum(a)} × ${formatNum(b)}`, color: '#fde047', layout: 'center' }],
-            answer: formatNum(prod),
-          };
-        }
-        const { dividend, divisor, quotient, rem } = makeDivision(divA, divB, allowRem);
-        const sign = totalMode === 'Add & Less (Negative)' ? '-' : '';
-        const answer = allowRem
-          ? `${sign}${formatNum(quotient)} (Rem: ${formatNum(rem)})`
-          : `${sign}${formatNum(quotient)}`;
-        return {
-          steps: [{ tag: 'EQ', text: `${formatNum(dividend)} ÷ ${formatNum(divisor)}`, color: '#67e8f9', layout: 'center' }],
-          answer,
-        };
-      }
-
-      function buildCombined(multA, multB, divA, divB, joinMode, count, allowRem, totalMode) {
-        const out = [];
-        const parts = [];
-        let total = 0;
-
-        for (let idx = 0; idx < count; idx++) {
-          const a = randDigits(multA);
-          const b = randDigits(multB);
-          const prod = a * b;
-          const { dividend, divisor, quotient, rem } = makeDivision(divA, divB, allowRem);
-          const divVal = quotient + (allowRem ? rem / divisor : 0);
-
-          let op = '+';
-          if (joinMode === 'Add') op = '+';
-          else if (joinMode === 'Less') op = '-';
-          else op = Math.random() < 0.5 ? '+' : '-';
-
-          if (totalMode === 'Add & Less (Positive)' && op === '-' && divVal > prod) {
-            op = '+';
-          }
-
-          out.push({
-            tag: `#${idx + 1}`,
-            text: `${formatNum(a)}×${formatNum(b)} ${op} ${formatNum(dividend)}÷${formatNum(divisor)}`,
-            color: '#f8fafc',
-            layout: 'center',
-          });
-
-          const val = op === '+' ? prod + divVal : prod - divVal;
-          total += val;
-
-          if (allowRem && rem !== 0) {
-            parts.push(`#${idx + 1}: ${val.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} (rem ${rem})`);
-          } else if (Number.isInteger(val)) {
-            parts.push(`#${idx + 1}: ${formatNum(val)}`);
-          } else {
-            parts.push(`#${idx + 1}: ${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-          }
-        }
-
-        if (count === 1) {
-          return { steps: out, answer: parts[0].split(': ')[1] };
-        }
-        const summary = Number.isInteger(total)
-          ? formatNum(total)
-          : total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        return { steps: out, answer: `${summary}\n${parts.join(' | ')}` };
-      }
-
-      // --- Pagination & Rendering ---
-      function partitionPages(allSteps, pCol, cPerPage) {
-        const cols = [];
-        for (let i = 0; i < allSteps.length; i += pCol) {
-          cols.push(allSteps.slice(i, i + pCol));
-        }
-        const pgs = [];
-        for (let c = 0; c < cols.length; c += cPerPage) {
-          pgs.push(cols.slice(c, c + cPerPage));
-        }
-        return pgs.length > 0 ? pgs : [[]];
-      }
-
-      function updatePageButtons() {
-        const totalP = pages.length;
-        if (totalP <= 1) {
-          els.prevPageBtn.disabled = true;
-          els.nextPageBtn.disabled = true;
-          return;
-        }
-        els.prevPageBtn.disabled = currentPageIdx <= 0;
-        els.nextPageBtn.disabled = currentPageIdx + 1 >= totalP;
-      }
-
-      function renderCurrentPage(highlightUpTo) {
-        els.stageContent.innerHTML = '';
-        if (!pages.length) return;
-
-        const pageCols = pages[currentPageIdx];
-        const itemsPerPage = colsPerPage * perCol;
-        const pageStartGlobal = currentPageIdx * itemsPerPage;
-
-        // Page Header
-        const pgHeader = document.createElement('div');
-        pgHeader.className = 'font-mono font-bold text-[#38bdf8] mb-3 select-none';
-        pgHeader.style.fontSize = `${Math.max(12, fontSizePx)}px`;
-        pgHeader.textContent = `Page ${currentPageIdx + 1} / ${pages.length}`;
-        els.stageContent.appendChild(pgHeader);
-
-        // Columns Flex Row
-        const colsWrap = document.createElement('div');
-        colsWrap.className = 'flex items-start w-max min-w-full';
-
-        pageCols.forEach((colItems, cLocal) => {
-          const colDiv = document.createElement('div');
-          colDiv.className = 'flex flex-col pr-4';
-          // Clear 2px vertical separating line between columns
-          if (cLocal > 0) {
-            colDiv.classList.add('border-l-2', 'border-[#334155]', 'pl-4');
-          }
-
-          const colNum = currentPageIdx * colsPerPage + cLocal + 1;
-          const colTitle = document.createElement('div');
-          colTitle.className = 'font-mono font-bold text-[#fbbf24] mb-1.5 select-none';
-          colTitle.style.fontSize = `${Math.max(11, fontSizePx - 1)}px`;
-          colTitle.textContent = `C${colNum}`;
-          colDiv.appendChild(colTitle);
-
-          colItems.forEach((item, rIdx) => {
-            const globalIdx = pageStartGlobal + cLocal * perCol + rIdx;
-            if (highlightUpTo !== null && globalIdx >= highlightUpTo) {
-              return;
-            }
-            const numEl = document.createElement('div');
-            numEl.className = 'font-mono font-bold leading-snug whitespace-nowrap';
-            numEl.style.fontSize = `${fontSizePx}px`;
-            numEl.style.color = item.color;
-            numEl.textContent = item.text;
-            colDiv.appendChild(numEl);
-          });
-
-          colsWrap.appendChild(colDiv);
-        });
-
-        els.stageContent.appendChild(colsWrap);
-        updatePageButtons();
-      }
-
-      // --- Drill Control ---
-      function clearStage() {
-        if (timerId !== null) {
-          clearTimeout(timerId);
-          timerId = null;
-        }
-        clearBeeps();
-        clearSpeech();
-        hideError();
-
+    function tick(speed, gap) {
+      if (!isPlaying) return;
+      if (stepIndex >= steps.length) {
         isPlaying = false;
-        steps = [];
-        stepIndex = 0;
-        expectedDisplay = '';
-        pages = [];
-        currentPageIdx = 0;
-
-        els.stageContent.innerHTML =
-          '<div class="flex-1 flex items-center justify-center text-slate-600 text-sm font-mono select-none">Configure settings and tap Start (or press Space)</div>';
-        els.answerBox.classList.add('hidden');
-        els.answerText.textContent = '';
-
-        els.startBtn.disabled = false;
-        els.revealBtn.disabled = true;
-        els.prevPageBtn.disabled = true;
-        els.nextPageBtn.disabled = true;
-        els.statusText.textContent = 'Cleared.';
-        els.counterText.textContent = '';
+        $("startBtn").disabled = false;
+        $("answerBtn").disabled = false;
+        $("statusText").textContent = "Complete. Tap Show Answer.";
+        return;
       }
 
-      function startDrill() {
-        hideError();
-        const speedMs = readInt(els.speedMs, 'ms', 25, 10000);
-        const voiceRate = readInt(els.voiceRate, 'Voice', 150, 500);
-        const rawFontSize = readInt(els.fontSize, 'Text Size', 6, 28);
-        if (speedMs === null || voiceRate === null || rawFontSize === null) return;
+      const item = steps[stepIndex];
+      playBeep(item.raw, item.isMinus);
+      speakNumber(item.raw, item.isMinus);
 
-        // Scale Tkinter point size cleanly to web px
-        fontSizePx = Math.round(rawFontSize * 1.25 + 2);
-        const totalMode = els.totalMode.value;
-        let result;
-
-        if (activeTab === 0) {
-          const totalCnt = readInt(els.totalCount, 'Numbers', 1, MAX_TOTAL_ITEMS);
-          const placeDig = readInt(els.placeDigits, 'Place', 1, 5);
-          const rPerCol = readInt(els.rowsPerCol, 'Rows/Col', 1, MAX_ROWS_PER_COL);
-          const cPerPg = readInt(els.colsPerPage, 'Cols/Pg', 1, 20);
-          if ([totalCnt, placeDig, rPerCol, cPerPg].includes(null)) return;
-
-          perCol = rPerCol;
-          colsPerPage = cPerPg;
-          const isFlash = els.anzanStyle.value === 'Flash (True Flash)';
-          result = buildAnzanCount(totalCnt, perCol, placeDig, totalMode, isFlash);
-        } else if (activeTab === 1) {
-          perCol = 1;
-          colsPerPage = 1;
-          const ma = readInt(els.m2MultA, 'Mult Digits 1', 1, 5);
-          const mb = readInt(els.m2MultB, 'Mult Digits 2', 1, 5);
-          const da = readInt(els.m2DivA, 'Dividend Digits', 2, 7);
-          const db = readInt(els.m2DivB, 'Divisor Digits', 1, 4);
-          if ([ma, mb, da, db].includes(null)) return;
-          result = buildMultDiv(els.m2Op.value, ma, mb, da, db, els.m2Rem.checked, totalMode);
-        } else {
-          perCol = 1;
-          colsPerPage = 1;
-          const ma = readInt(els.m3MultA, 'Mult Digits 1', 1, 5);
-          const mb = readInt(els.m3MultB, 'Mult Digits 2', 1, 4);
-          const da = readInt(els.m3DivA, 'Dividend Digits', 2, 7);
-          const db = readInt(els.m3DivB, 'Divisor Digits', 1, 4);
-          const cnt = readInt(els.m3Count, 'Equations', 1, 25);
-          if ([ma, mb, da, db, cnt].includes(null)) return;
-          result = buildCombined(ma, mb, da, db, els.m3Join.value, cnt, els.m3Rem.checked, totalMode);
-        }
-
-        // Prime audio context on user gesture
-        if (els.beepToggle.checked) ensureAudioCtx();
-
-        clearStage();
-        steps = result.steps;
-        expectedDisplay = result.answer;
-        stepIndex = 0;
-        isPlaying = true;
-        els.startBtn.disabled = true;
-
-        pages = partitionPages(steps, perCol, colsPerPage);
-        currentPageIdx = 0;
-        updatePageButtons();
-
-        runCountdown(['3', '2', '1'], speedMs, voiceRate);
+      if (activeMode === "grid") {
+        const rowsPerCol = Math.max(1, Number($("rowsPerCol").value) || 15);
+        const colsPerPage = Math.max(1, Number($("colsPerPage").value) || 4);
+        const perPage = rowsPerCol * colsPerPage;
+        currentPage = Math.floor(stepIndex / perPage);
+        const upto = Math.min(stepIndex + 1, (currentPage + 1) * perPage);
+        renderGridPage(upto);
+        $("counterText").textContent = `Pg ${currentPage + 1}/${pages.length} | ${stepIndex + 1}/${steps.length}`;
+      } else {
+        renderPersistent(stepIndex + 1);
+        $("counterText").textContent = `${stepIndex + 1}/${steps.length}`;
       }
 
-      function runCountdown(counts, speedMs, voiceRate) {
-        if (!isPlaying) return;
+      stepIndex++;
+      timerId = setTimeout(() => tick(speed, gap), speed + gap);
+    }
 
-        if (counts.length === 0) {
-          els.stageContent.innerHTML = '';
-          els.statusText.textContent = `Running (${speedMs} ms)...`;
-          stepTick(speedMs, voiceRate);
-          return;
-        }
+    $("startBtn").addEventListener("click", () => {
+      clearDrill();
+      const { speedMs, gapMs, totalMs, seconds } = getTiming();
+      steps = activeMode === "grid" ? buildGridDrill() : buildPersistentDrill();
+      isPlaying = true;
+      $("startBtn").disabled = true;
+      $("statusText").textContent = `Est: ${seconds}s (${totalMs.toLocaleString()} ms)...`;
+      countdown(["3", "2", "1"], speedMs, gapMs);
+    });
 
-        const current = counts[0];
-        els.statusText.textContent = `Get ready... ${current}`;
-        els.counterText.textContent = `Start in ${current}`;
-        els.stageContent.innerHTML = `
-          <div class="flex-1 flex items-center justify-center py-12">
-            <span class="font-mono font-bold text-[#38bdf8] text-6xl sm:text-7xl select-none">${current}</span>
-          </div>`;
+    $("answerBtn").addEventListener("click", () => {
+      if (isPlaying || !expectedAnswer) return;
+      const box = document.createElement("div");
+      box.className = "answer-box";
+      box.textContent = `ANSWER: ${expectedAnswer}`;
+      $("stage").appendChild(box);
+      $("answerBtn").disabled = true;
+      $("statusText").textContent = "Answer shown.";
+    });
 
-        timerId = setTimeout(() => runCountdown(counts.slice(1), speedMs, voiceRate), COUNTDOWN_MS);
-      }
+    $("resetBtn").addEventListener("click", clearDrill);
+    $("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 0) { currentPage--; renderGridPage(null); }
+    });
+    $("nextPageBtn").addEventListener("click", () => {
+      if (currentPage + 1 < pages.length) { currentPage++; renderGridPage(null); }
+    });
 
-      function flashGapTick(speedMs, voiceRate) {
-        if (!isPlaying) return;
-        els.stageContent.innerHTML = '';
-        timerId = setTimeout(() => stepTick(speedMs, voiceRate), FLASH_GAP_MS);
-      }
-
-      function stepTick(speedMs, voiceRate) {
-        if (!isPlaying) return;
-
-        if (stepIndex >= steps.length) {
-          isPlaying = false;
-          els.startBtn.disabled = false;
-          els.revealBtn.disabled = false;
-          updatePageButtons();
-          els.statusText.textContent = 'Complete. Tap Show Answer.';
-          return;
-        }
-
-        const item = steps[stepIndex];
-        const totalItems = steps.length;
-
-        if (item.rawDigits) {
-          if (els.beepToggle.checked) beepForDigits(item.rawDigits, item.isMinus);
-          if (els.audioToggle.checked) speakDigits(item.rawDigits, item.isMinus, voiceRate);
-        }
-
-        const hasNext = stepIndex + 1 < totalItems;
-
-        if (item.layout === 'flash') {
-          els.stageContent.innerHTML = `
-            <div class="flex-1 flex items-center justify-center py-12">
-              <span class="font-mono font-bold text-5xl sm:text-6xl select-none" style="color: ${item.color}">${item.text}</span>
-            </div>`;
-          stepIndex++;
-          els.counterText.textContent = `${stepIndex}/${totalItems}`;
-          if (hasNext) {
-            timerId = setTimeout(() => flashGapTick(speedMs, voiceRate), speedMs);
-          } else {
-            timerId = setTimeout(() => stepTick(speedMs, voiceRate), speedMs);
-          }
-          return;
-        }
-
-        if (item.layout === 'col_grid') {
-          const itemsPerPage = colsPerPage * perCol;
-          const targetPage = Math.floor(stepIndex / itemsPerPage);
-          if (targetPage !== currentPageIdx) {
-            currentPageIdx = targetPage;
-          }
-          const pageEndGlobal = (currentPageIdx + 1) * itemsPerPage;
-          const uptoGlobal = Math.min(stepIndex + 1, pageEndGlobal);
-          renderCurrentPage(uptoGlobal);
-        } else {
-          if (stepIndex === 0) {
-            els.stageContent.innerHTML = '';
-          }
-          const row = document.createElement('div');
-          row.className = 'w-full text-center py-2 font-mono font-bold text-xl sm:text-3xl break-words';
-          row.style.color = item.color;
-          row.textContent = `${item.tag} ${item.text}`;
-          els.stageContent.appendChild(row);
-        }
-
-        stepIndex++;
-        els.counterText.textContent = `Pg ${currentPageIdx + 1}/${pages.length} | ${stepIndex}/${totalItems}`;
-        timerId = setTimeout(() => stepTick(speedMs, voiceRate), speedMs);
-      }
-
-      function showAnswer() {
-        if (isPlaying || !expectedDisplay) return;
-        els.answerText.textContent = `ANSWER: ${expectedDisplay}`;
-        els.answerBox.classList.remove('hidden');
-        els.revealBtn.disabled = true;
-        els.statusText.textContent = 'Answer shown.';
-        els.answerBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
-      // --- Event Listeners ---
-      els.startBtn.addEventListener('click', startDrill);
-      els.revealBtn.addEventListener('click', showAnswer);
-      els.resetBtn.addEventListener('click', clearStage);
-      els.dismissErrorBtn.addEventListener('click', hideError);
-
-      els.prevPageBtn.addEventListener('click', () => {
-        if (currentPageIdx > 0) {
-          currentPageIdx--;
-          renderCurrentPage(null);
-        }
-      });
-
-      els.nextPageBtn.addEventListener('click', () => {
-        if (currentPageIdx + 1 < pages.length) {
-          currentPageIdx++;
-          renderCurrentPage(null);
-        }
-      });
-
-      // Keyboard Shortcuts: Space & Enter
-      window.addEventListener('keydown', (e) => {
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
-
-        if (e.code === 'Space') {
-          e.preventDefault();
-          if (!isPlaying && steps.length === 0) {
-            startDrill();
-          } else if (!isPlaying && steps.length > 0) {
-            showAnswer();
-          }
-        } else if (e.code === 'Enter') {
-          if (!isPlaying && steps.length > 0) {
-            e.preventDefault();
-            showAnswer();
-          }
-        }
-      });
-    })();
+    updateDurationEstimate();
   </script>
 </body>
 </html>
