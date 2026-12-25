@@ -227,10 +227,12 @@
 
     .num-item { line-height: 1.5; white-space: nowrap; }
     .num-item.minus { color: var(--minus); }
+    .flash-pos { color: #ffffff; }
+    .flash-neg { color: #ef4444; }
 
     .center-msg {
       text-align: center;
-      padding: 56px 14px;
+      padding: 64px 14px;
       font-family: Consolas, monospace;
       font-weight: 700;
       word-break: break-word;
@@ -283,6 +285,18 @@
 
   <section class="panel">
     <div class="row">
+      <label class="field">Rows
+        <input type="number" id="totalNumbers" min="1" max="12000" value="20" />
+      </label>
+      <label class="field">Digits
+        <select id="placeDigits">
+          <option value="1">1 (Single)</option>
+          <option value="2">2 (Double)</option>
+          <option value="3">3 (Triple)</option>
+          <option value="4">4-Digit</option>
+          <option value="5">5-Digit</option>
+        </select>
+      </label>
       <label class="field">Totals
         <select id="totalMode">
           <option value="only_add">Only Add</option>
@@ -290,11 +304,13 @@
           <option value="neg_mix">Add &amp; Less (Negative)</option>
         </select>
       </label>
+    </div>
+    <div class="row">
       <label class="field">Speed (ms)
-        <input type="number" id="speedMs" min="25" max="10000" value="350" />
+        <input type="number" id="speedMs" min="25" max="10000" value="300" />
       </label>
       <label class="field">Gap (ms)
-        <input type="number" id="gapMs" min="0" max="5000" value="0" />
+        <input type="number" id="gapMs" min="0" max="5000" value="100" />
       </label>
       <label class="field">Voice Rate
         <input type="number" id="voiceRate" min="0.5" max="2.5" step="0.1" value="1.3" />
@@ -308,16 +324,14 @@
   </section>
 
   <div class="tabs" role="tablist">
-    <button class="tab active" data-tab="grid" type="button">1. Column Grid</button>
+    <button class="tab active" data-tab="persistent" type="button">1. Persistent</button>
     <button class="tab" data-tab="multdiv" type="button">2. Mult / Div</button>
     <button class="tab" data-tab="combined" type="button">3. Combined</button>
-    <button class="tab" data-tab="persistent" type="button">4. Persistent</button>
+    <button class="tab" data-tab="flash" type="button">4. Flash Anzan</button>
   </div>
 
-  <section class="tab-body active" id="tab-grid">
+  <section class="tab-body active" id="tab-persistent">
     <div class="row">
-      <label class="field">Numbers <input type="number" id="totalNumbers" min="1" max="12000" value="60" /></label>
-      <label class="field">Place <input type="number" id="placeDigits" min="1" max="5" value="1" /></label>
       <label class="field">Rows/Col <input type="number" id="rowsPerCol" min="1" max="800" value="15" /></label>
       <label class="field">Cols/Pg <input type="number" id="colsPerPage" min="1" max="20" value="4" /></label>
       <label class="field">Text Size <input type="number" id="fontSize" min="10" max="36" value="16" /></label>
@@ -341,19 +355,19 @@
       </label>
     </div>
     <div class="row">
-      <label class="field">Mult <input type="number" id="m2MultA" min="1" max="5" value="3" /></label>
-      <label class="field">× <input type="number" id="m2MultB" min="1" max="5" value="2" /></label>
-      <label class="field">Div <input type="number" id="m2DivA" min="2" max="7" value="7" /></label>
-      <label class="field">÷ <input type="number" id="m2DivB" min="1" max="4" value="2" /></label>
+      <label class="field">Mult <input type="number" id="m2MultA" min="1" max="9" value="3" /></label>
+      <label class="field">× <input type="number" id="m2MultB" min="1" max="9" value="2" /></label>
+      <label class="field">Div <input type="number" id="m2DivA" min="2" max="9" value="7" /></label>
+      <label class="field">÷ <input type="number" id="m2DivB" min="1" max="6" value="2" /></label>
     </div>
   </section>
 
   <section class="tab-body" id="tab-combined">
     <div class="row">
-      <label class="field">Mult <input type="number" id="m3MultA" min="1" max="5" value="2" /></label>
-      <label class="field">× <input type="number" id="m3MultB" min="1" max="4" value="1" /></label>
-      <label class="field">Div <input type="number" id="m3DivA" min="2" max="7" value="3" /></label>
-      <label class="field">÷ <input type="number" id="m3DivB" min="1" max="4" value="2" /></label>
+      <label class="field">Mult <input type="number" id="m3MultA" min="1" max="9" value="2" /></label>
+      <label class="field">× <input type="number" id="m3MultB" min="1" max="6" value="1" /></label>
+      <label class="field">Div <input type="number" id="m3DivA" min="2" max="9" value="3" /></label>
+      <label class="field">÷ <input type="number" id="m3DivB" min="1" max="6" value="2" /></label>
     </div>
     <div class="row">
       <label class="field">Join
@@ -370,16 +384,10 @@
     </div>
   </section>
 
-  <section class="tab-body" id="tab-persistent">
+  <section class="tab-body" id="tab-flash">
     <div class="row">
-      <label class="field">Base Digit <input type="number" id="persistBase" min="1" max="9" value="3" /></label>
-      <label class="field">Steps <input type="number" id="persistSteps" min="1" max="200" value="10" /></label>
-      <label class="field">Style
-        <select id="persistStyle">
-          <option value="sequence">Step-by-Step (+3, +5, +3...)</option>
-          <option value="stack">Stack Column</option>
-        </select>
-      </label>
+      <label class="field">Flash Size (px) <input type="number" id="flashFontSize" min="28" max="120" value="64" /></label>
+      <span class="field" style="color:var(--muted);">Uses Rows, Digits, Totals, Speed (ms), and Gap (ms) from the top bar.</span>
     </div>
   </section>
 
@@ -404,18 +412,16 @@
     let expectedAnswer = "";
     let pages = [];
     let currentPage = 0;
-    let activeMode = "grid";
+    let activeMode = "persistent";
 
     const $ = (id) => document.getElementById(id);
 
     function getTiming() {
-      const speedMs = Math.max(25, Math.min(10000, Number($("speedMs").value) || 350));
+      const speedMs = Math.max(25, Math.min(10000, Number($("speedMs").value) || 300));
       const gapMs = Math.max(0, Math.min(5000, Number($("gapMs").value) || 0));
       let count = 1;
-      if (activeMode === "grid") {
-        count = Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 60));
-      } else if (activeMode === "persistent") {
-        count = Math.max(1, Math.min(200, Number($("persistSteps").value) || 10));
+      if (activeMode === "persistent" || activeMode === "flash") {
+        count = Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 20));
       } else if (activeMode === "combined") {
         count = Math.max(1, Math.min(25, Number($("m3Count").value) || 1));
       }
@@ -444,7 +450,7 @@
       });
     });
 
-    ["speedMs", "gapMs", "totalNumbers", "persistSteps", "m3Count"].forEach((id) => {
+    ["speedMs", "gapMs", "totalNumbers", "m3Count"].forEach((id) => {
       $(id).addEventListener("input", updateDurationEstimate);
       $(id).addEventListener("change", updateDurationEstimate);
     });
@@ -476,25 +482,40 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function randDigits(n) {
-      if (n <= 1) return Math.floor(Math.random() * 9) + 1;
-      const min = 10 ** (n - 1);
-      return Math.floor(Math.random() * (9 * min)) + min;
-    }
-
     function randInt(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
+    function randDigits(n) {
+      if (n <= 1) return randInt(1, 9);
+      const min = 10 ** (n - 1);
+      return randInt(min, (10 ** n) - 1);
+    }
+
+    // For Mult/Div & Combined:
+    // - 1-digit: 2..9 (never 0 or 1)
+    // - 2+ digits: ones place is 1..9 (never ends in 0, e.g., never 20, 30, 40)
+    function randHardFactor(n) {
+      if (n <= 1) return randInt(2, 9);
+      const min = 10 ** (n - 1);
+      const max = (10 ** n) - 1;
+      let val = randInt(min, max);
+      while (val % 10 === 0) {
+        val = randInt(min, max);
+      }
+      return val;
+    }
+
     function makeDivision(divADigits, divBDigits, allowRem) {
-      const divisor = Math.max(2, randDigits(divBDigits));
+      const divisor = randHardFactor(divBDigits);
       if (!allowRem) {
         const minQ = Math.max(2, Math.ceil((10 ** (divADigits - 1)) / divisor));
         const maxQ = Math.max(minQ, Math.floor(((10 ** divADigits) - 1) / divisor));
-        const quotient = randInt(minQ, maxQ);
+        let quotient = randInt(minQ, maxQ);
+        if (quotient % 10 === 0 && minQ < maxQ) quotient += 1;
         return { dividend: divisor * quotient, divisor, quotient, rem: 0 };
       }
-      let dividend = randDigits(divADigits);
+      let dividend = randHardFactor(divADigits);
       if (dividend < divisor) {
         dividend = divisor * randInt(2, 9) + randInt(1, divisor - 1);
       }
@@ -503,8 +524,11 @@
       return { dividend, divisor, quotient, rem };
     }
 
-    function buildGridDrill() {
-      const total = Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 60));
+    // Used by BOTH 1. Persistent (column-wise) and 4. Flash Anzan
+    // - First entry keeps explicit '+' sign (e.g. +3, +5, +3)
+    // - Add & Less (Negative) never inflates the last digit beyond chosen Place digits
+    function buildNumberDrill() {
+      const total = Math.max(1, Math.min(12000, Number($("totalNumbers").value) || 20));
       const place = Math.max(1, Math.min(5, Number($("placeDigits").value) || 1));
       const rowsPerCol = Math.max(1, Math.min(800, Number($("rowsPerCol").value) || 15));
       const colsPerPage = Math.max(1, Math.min(20, Number($("colsPerPage").value) || 4));
@@ -512,17 +536,30 @@
 
       let running = 0;
       const out = [];
+      const softCeiling = Math.max(20, 2 * (10 ** Math.min(place - 1, 1)));
       for (let i = 0; i < total; i++) {
         const val = randDigits(place);
         let op = "+";
-        if (i > 0 && mode !== "only_add") {
-          if (mode === "neg_mix" && i === total - 1 && running >= 0) {
-            op = "-";
-          } else if (mode === "pos_mix") {
-            op = running >= val && Math.random() < 0.45 ? "-" : "+";
+        if (mode === "neg_mix") {
+          if (i === 0) {
+            // Start negative most of the time so the question feels negative right away
+            op = Math.random() < 0.75 ? "-" : "+";
+          } else if (i === total - 1) {
+            op = running >= 0 ? "-" : (Math.random() < 0.55 ? "-" : "+");
           } else {
-            op = Math.random() < 0.45 ? "-" : "+";
+            const cadenceBoost = (i % 5 === 0) ? 0.18 : 0;
+            if (running > softCeiling) {
+              // Gently pull back down when hovering above ~10-20
+              op = Math.random() < 0.85 ? "-" : "+";
+            } else if (running >= 0) {
+              op = Math.random() < (0.72 + cadenceBoost) ? "-" : "+";
+            } else {
+              // Mostly keep running negative; allow occasional small + excursions
+              op = Math.random() < (0.42 + cadenceBoost) ? "-" : "+";
+            }
           }
+        } else if (i > 0 && mode === "pos_mix") {
+          op = running >= val && Math.random() < 0.45 ? "-" : "+";
         }
         running = op === "-" ? running - val : running + val;
         out.push({
@@ -546,10 +583,10 @@
       const totalMode = $("totalMode").value;
 
       if (opType === "Multiplication") {
-        const ma = Math.max(1, Math.min(5, Number($("m2MultA").value) || 3));
-        const mb = Math.max(1, Math.min(5, Number($("m2MultB").value) || 2));
-        const a = randDigits(ma);
-        const b = randDigits(mb);
+        const ma = Math.max(1, Math.min(9, Number($("m2MultA").value) || 3));
+        const mb = Math.max(1, Math.min(9, Number($("m2MultB").value) || 2));
+        const a = randHardFactor(ma);
+        const b = randHardFactor(mb);
         let prod = a * b;
         if (totalMode === "neg_mix") prod = -prod;
         expectedAnswer = prod.toLocaleString();
@@ -560,8 +597,8 @@
         }];
       }
 
-      const da = Math.max(2, Math.min(7, Number($("m2DivA").value) || 7));
-      const db = Math.max(1, Math.min(4, Number($("m2DivB").value) || 2));
+      const da = Math.max(2, Math.min(9, Number($("m2DivA").value) || 7));
+      const db = Math.max(1, Math.min(6, Number($("m2DivB").value) || 2));
       const { dividend, divisor, quotient, rem } = makeDivision(da, db, allowRem);
       const sign = totalMode === "neg_mix" ? "-" : "";
       expectedAnswer = allowRem
@@ -575,10 +612,10 @@
     }
 
     function buildCombinedDrill() {
-      const ma = Math.max(1, Math.min(5, Number($("m3MultA").value) || 2));
-      const mb = Math.max(1, Math.min(4, Number($("m3MultB").value) || 1));
-      const da = Math.max(2, Math.min(7, Number($("m3DivA").value) || 3));
-      const db = Math.max(1, Math.min(4, Number($("m3DivB").value) || 2));
+      const ma = Math.max(1, Math.min(9, Number($("m3MultA").value) || 2));
+      const mb = Math.max(1, Math.min(6, Number($("m3MultB").value) || 1));
+      const da = Math.max(2, Math.min(9, Number($("m3DivA").value) || 3));
+      const db = Math.max(1, Math.min(6, Number($("m3DivB").value) || 2));
       const joinMode = $("m3Join").value;
       const count = Math.max(1, Math.min(25, Number($("m3Count").value) || 1));
       const allowRem = $("m3Rem").checked;
@@ -589,8 +626,8 @@
       let total = 0;
 
       for (let i = 0; i < count; i++) {
-        const a = randDigits(ma);
-        const b = randDigits(mb);
+        const a = randHardFactor(ma);
+        const b = randHardFactor(mb);
         const prod = a * b;
         const { dividend, divisor, quotient, rem } = makeDivision(da, db, allowRem);
         const divVal = quotient + (allowRem ? rem / divisor : 0);
@@ -626,36 +663,6 @@
       return out;
     }
 
-    function buildPersistentDrill() {
-      const base = Math.max(1, Math.min(9, Number($("persistBase").value) || 3));
-      const count = Math.max(1, Math.min(200, Number($("persistSteps").value) || 10));
-      const mode = $("totalMode").value;
-
-      let running = 0;
-      const out = [];
-      for (let i = 0; i < count; i++) {
-        const val = i === 0 ? base : randDigits(1);
-        let op = "+";
-        if (i > 0 && mode !== "only_add") {
-          if (mode === "neg_mix" && i === count - 1 && running >= 0) {
-            op = "-";
-          } else if (mode === "pos_mix") {
-            op = running >= val && Math.random() < 0.45 ? "-" : "+";
-          } else {
-            op = Math.random() < 0.45 ? "-" : "+";
-          }
-        }
-        running = op === "-" ? running - val : running + val;
-        out.push({
-          text: `${op}${val}`,
-          raw: String(val),
-          isMinus: op === "-"
-        });
-      }
-      expectedAnswer = running.toLocaleString();
-      return out;
-    }
-
     function renderGridPage(limitGlobal) {
       const size = Math.max(10, Math.min(36, Number($("fontSize").value) || 16));
       const rowsPerCol = Math.max(1, Number($("rowsPerCol").value) || 15);
@@ -681,19 +688,6 @@
       $("stage").innerHTML = html;
       $("prevPageBtn").disabled = currentPage <= 0;
       $("nextPageBtn").disabled = currentPage + 1 >= pages.length;
-    }
-
-    function renderPersistent(upto) {
-      const style = $("persistStyle").value;
-      if (style === "stack") {
-        const items = steps.slice(0, upto).map((s) =>
-          `<div class="num-item ${s.isMinus ? "minus" : ""}" style="font-size:2rem">${s.text}</div>`
-        ).join("");
-        $("stage").innerHTML = `<div class="center-msg">${items}</div>`;
-      } else {
-        const cur = steps[Math.max(0, upto - 1)];
-        $("stage").innerHTML = `<div class="center-msg ${cur.isMinus ? "minus" : ""}" style="font-size:4rem">${cur.text}</div>`;
-      }
     }
 
     function renderEquations(upto) {
@@ -742,7 +736,8 @@
         isPlaying = false;
         $("startBtn").disabled = false;
         $("answerBtn").disabled = false;
-        $("statusText").textContent = "Complete. Tap Show Answer.";
+        const { totalMs, seconds } = getTiming();
+        $("statusText").textContent = `Complete. Total running time: ${seconds}s (${totalMs.toLocaleString()} ms). Tap Show Answer.`;
         return;
       }
 
@@ -752,7 +747,7 @@
         speakNumber(item.raw, item.isMinus);
       }
 
-      if (activeMode === "grid") {
+      if (activeMode === "persistent") {
         const rowsPerCol = Math.max(1, Number($("rowsPerCol").value) || 15);
         const colsPerPage = Math.max(1, Number($("colsPerPage").value) || 4);
         const perPage = rowsPerCol * colsPerPage;
@@ -760,25 +755,36 @@
         const upto = Math.min(stepIndex + 1, (currentPage + 1) * perPage);
         renderGridPage(upto);
         $("counterText").textContent = `Pg ${currentPage + 1}/${pages.length} | ${stepIndex + 1}/${steps.length}`;
-      } else if (activeMode === "persistent") {
-        renderPersistent(stepIndex + 1);
+        stepIndex++;
+        timerId = setTimeout(() => tick(speed, gap), speed + gap);
+      } else if (activeMode === "flash") {
+        const fsize = Math.max(28, Math.min(120, Number($("flashFontSize").value) || 64));
+        $("stage").innerHTML = `<div class="center-msg ${item.isMinus ? "flash-neg" : "flash-pos"}" style="font-size:${fsize}px">${item.text}</div>`;
         $("counterText").textContent = `${stepIndex + 1}/${steps.length}`;
+        stepIndex++;
+        if (gap > 0 && stepIndex < steps.length) {
+          timerId = setTimeout(() => {
+            if (!isPlaying) return;
+            $("stage").innerHTML = "";
+            timerId = setTimeout(() => tick(speed, gap), gap);
+          }, speed);
+        } else {
+          timerId = setTimeout(() => tick(speed, gap), speed);
+        }
       } else {
         renderEquations(stepIndex + 1);
         $("counterText").textContent = `${stepIndex + 1}/${steps.length}`;
+        stepIndex++;
+        timerId = setTimeout(() => tick(speed, gap), speed + gap);
       }
-
-      stepIndex++;
-      timerId = setTimeout(() => tick(speed, gap), speed + gap);
     }
 
     $("startBtn").addEventListener("click", () => {
       clearDrill();
       const { speedMs, gapMs, totalMs, seconds } = getTiming();
-      if (activeMode === "grid") steps = buildGridDrill();
+      if (activeMode === "persistent" || activeMode === "flash") steps = buildNumberDrill();
       else if (activeMode === "multdiv") steps = buildMultDivDrill();
-      else if (activeMode === "combined") steps = buildCombinedDrill();
-      else steps = buildPersistentDrill();
+      else steps = buildCombinedDrill();
 
       isPlaying = true;
       $("startBtn").disabled = true;
